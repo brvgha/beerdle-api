@@ -5,26 +5,33 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from datetime import datetime, timezone
 import logging
+import os
 
 from src.utils.utils import get_db, SessionLocal, engine, Base
 from src.types.beer import Beer
 from src.types.recommendation import RecommendationInput
 from src.types.beerdle import DailyBeer
 from src.types.doneBeers import DoneBeer
+from src.utils.security import get_api_key, create_session_token, verify_session_token
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import func
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 load_dotenv()
 
-origins = [
-    "http://localhost",
-    "http://localhost:8000",
-    "*"
-]
-
+# CORS configuration
+allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost,http://localhost:3000,http://localhost:5173")
+origins = [origin.strip() for origin in allowed_origins_str.split(",")]
+print(f'Origins allowed to access API: {origins}')
+# Rate limiting configuration
+limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -36,20 +43,35 @@ app.add_middleware(
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    return {
+        "status": "ok"
+    }
+
+@app.get("/session")
+async def session(request: Request):
+    token = create_session_token()
+    print(f'Token created: {token}')
+    return {
+        "statusCode": 200,
+        "sessionToken": token
+    }
 
 @app.post("/recommendation")
-async def recommendation(recommendation: RecommendationInput):
+@limiter.limit("5/minute")
+async def recommendation(request: Request, recommendation: RecommendationInput, api_key: str = Depends(get_api_key), session: str = Depends(verify_session_token)):
     print(f"Recommendation received")
+    # TODO: Implement recommendation logic
     return {"statusCode" : 200, "body" : True}
 
 @app.get("/find_all")
-async def find_all(db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+async def find_all(request: Request, db: Session = Depends(get_db), api_key: str = Depends(get_api_key), session: str = Depends(verify_session_token)):
     beers = db.query(Beer).all()
     return {"statusCode": 200, "body": beers}
 
 @app.get("/beerdle")
-async def get_daily_beer(db: Session = Depends(get_db)):
+@limiter.limit("60/minute")
+async def get_daily_beer(request: Request, db: Session = Depends(get_db), api_key: str = Depends(get_api_key), session: str = Depends(verify_session_token)):
     today = datetime.now(timezone.utc).date()
 
     daily = db.query(DailyBeer).filter(DailyBeer.date == today).first()

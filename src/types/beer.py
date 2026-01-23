@@ -1,12 +1,14 @@
-from sqlalchemy import Column, String
-from src.utils.utils import Base
+from pydantic import BaseModel
+from typing import Optional
 
-class Beer(Base):
-    __tablename__ = "beers"
-    name = Column(String(100), primary_key=True, index=True)
-    alias = Column(String(100))
-    type = Column(String(30))
-    origin = Column(String(60))
-    alcohol_content = Column(String(6))
-    description = Column(String(255))
-    region = Column(String(30))
+class Beer(BaseModel):
+    name: str
+    alias: Optional[str] = None
+    type: Optional[str] = None
+    origin: Optional[str] = None
+    alcohol_content: Optional[str] = None
+    description: Optional[str] = None
+    region: Optional[str] = None
+
+    class Config:
+        from_attributes = True

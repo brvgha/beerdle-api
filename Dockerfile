@@ -8,14 +8,19 @@ ENV PYTHONUNBUFFERED=1
 # Set the working directory in the container
 WORKDIR /app
 
-# Install system dependencies (needed for some python packages)
+# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    tzdata \
     && rm -rf /var/lib/apt/lists/*
+
 
 # Copy the requirements file and install dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Set environment variables
+ENV PYTHONPATH=/app
 
 # Copy the rest of the application code
 COPY . .
@@ -24,5 +29,6 @@ COPY . .
 EXPOSE 8080
 
 # Command to run the application
-# Use sh -c to interpret the PORT environment variable provided by Cloud Run
-CMD ["sh", "-c", "python -m uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+# Use the direct uvicorn command with explicit host and port
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8080"]
+

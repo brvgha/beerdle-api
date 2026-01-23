@@ -118,14 +118,19 @@ def update_beer_of_the_day():
     except Exception as e:
         print(f"Error updating Beer of the Day: {e}")
 
-# Start the scheduler
-scheduler = BackgroundScheduler()
-scheduler.add_job(update_beer_of_the_day, CronTrigger(hour=0, minute=0, timezone='UTC'))
-scheduler.start()
-
 @app.on_event("startup")
 def startup_event():
     print("Application starting up...")
+    
+    # Initialize and start the scheduler during startup
+    try:
+        scheduler = BackgroundScheduler()
+        scheduler.add_job(update_beer_of_the_day, CronTrigger(hour=0, minute=0, timezone='UTC'))
+        scheduler.start()
+        print("Background scheduler started.")
+    except Exception as e:
+        print(f"Error starting scheduler: {e}")
+
     try:
         db = get_db()
         today_str = datetime.now(timezone.utc).strftime('%Y-%m-%d')
@@ -138,7 +143,6 @@ def startup_event():
         else:
             print(f"Daily beer already set: {daily_doc.to_dict().get('name')}")
     except Exception as e:
-        print(f"Error during startup_event: {e}")
-        # We don't re-raise here so the app can still start and listen on the port,
-        # which allows us to see these logs in Cloud Run.
+        print(f"Error during startup_event database check: {e}")
+
 

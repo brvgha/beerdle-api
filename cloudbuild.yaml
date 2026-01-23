@@ -1,0 +1,36 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/beerdle-api'
+      - '.'
+
+  # Push the container image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/beerdle-api']
+
+  # Deploy container image to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'beerdle-api'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/beerdle-api'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'API_KEY=$_API_KEY,ALLOWED_ORIGINS=$_ALLOWED_ORIGINS'
+
+substitutions:
+  _API_KEY: 'BigBagOfCansAt16'
+  _ALLOWED_ORIGINS: '*'
+
+images:
+  - 'gcr.io/$PROJECT_ID/beerdle-api'

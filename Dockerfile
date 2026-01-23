@@ -24,5 +24,5 @@ COPY . .
 EXPOSE 8000
 
 # Command to run the application
-# Using uvicorn directly for FastAPI
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Using uvicorn with the port specified by environment variable (provided by Cloud Run)
+CMD uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000}

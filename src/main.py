@@ -80,6 +80,12 @@ async def get_daily_beer(request: Request, db: firestore.Client = Depends(get_db
 def update_beer_of_the_day():
     db = get_db()
     try:
+        # Clear previous "todaysBeer" entries to keep the collection clean
+        # (History is preserved in "doneBeers")
+        todays_ref = db.collection("todaysBeer").stream()
+        for doc in todays_ref:
+            doc.reference.delete()
+
         today_str = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         
         # 1. Get all names of beers already used

@@ -6,3 +6,5 @@ mysql-connector-python
 sqlalchemy 
 cryptography
 apscheduler
+slowapi
+google-cloud-firestore

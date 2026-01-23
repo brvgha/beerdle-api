@@ -1,13 +1,16 @@
-from sqlalchemy import Column, String, Date
-from src.utils.utils import Base
+from pydantic import BaseModel
+from typing import Optional
+from datetime import date
 
-class DoneBeer(Base):
-    __tablename__ = "doneBeers"
-    date = Column(Date, primary_key=True)
-    name = Column(String(100))
-    alias = Column(String(100))
-    type = Column(String(30))
-    origin = Column(String(60))
-    alcohol_content = Column(String(6))
-    description = Column(String(255))
-    region = Column(String(30))
+class DoneBeer(BaseModel):
+    date: str
+    name: str
+    alias: Optional[str] = None
+    type: Optional[str] = None
+    origin: Optional[str] = None
+    alcohol_content: Optional[str] = None
+    description: Optional[str] = None
+    region: Optional[str] = None
+
+    class Config:
+        from_attributes = True

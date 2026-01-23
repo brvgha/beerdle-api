@@ -1,9 +1,15 @@
-from fastapi import FastAPI, Request, Depends, HTTPException
-from google.cloud import firestore
-from dotenv import load_dotenv
-from datetime import datetime, timezone
 import logging
 import os
+from dotenv import load_dotenv
+
+# Initialize logging and load environment as the very first thing
+logging.basicConfig(level=logging.INFO)
+print("Starting application script...")
+load_dotenv()
+
+from fastapi import FastAPI, Request, Depends, HTTPException
+from google.cloud import firestore
+from datetime import datetime, timezone
 import random
 
 from src.utils.utils import get_db
@@ -19,7 +25,6 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
-load_dotenv()
 
 # CORS configuration
 allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost,http://localhost:3000,http://localhost:5173")

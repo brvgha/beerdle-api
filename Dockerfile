@@ -24,5 +24,5 @@ COPY . .
 EXPOSE 8000
 
 # Command to run the application
-# Using uvicorn with the port specified by environment variable (provided by Cloud Run)
-CMD uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000}
+# Ensure we use the PORT environment variable and set PYTHONPATH
+CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

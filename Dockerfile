@@ -24,5 +24,8 @@ COPY . .
 EXPOSE 8080
 
 # Command to run the application
-# Ensure we use the PORT environment variable and set PYTHONPATH
-CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+# Command to run the application
+# Use sh -c to interpret the PORT environment variable provided by Cloud Run
+CMD ["sh", "-c", "python -m uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+
+

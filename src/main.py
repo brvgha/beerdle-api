@@ -125,10 +125,20 @@ scheduler.start()
 
 @app.on_event("startup")
 def startup_event():
-    db = get_db()
-    today_str = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-    daily_doc = db.collection("todaysBeer").document(today_str).get()
-    
-    if not daily_doc.exists:
-        print("No beer for today found on startup, selecting one...")
-        update_beer_of_the_day()
+    print("Application starting up...")
+    try:
+        db = get_db()
+        today_str = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+        print(f"Checking for daily beer for {today_str}...")
+        daily_doc = db.collection("todaysBeer").document(today_str).get()
+        
+        if not daily_doc.exists:
+            print("No beer for today found on startup, selecting one...")
+            update_beer_of_the_day()
+        else:
+            print(f"Daily beer already set: {daily_doc.to_dict().get('name')}")
+    except Exception as e:
+        print(f"Error during startup_event: {e}")
+        # We don't re-raise here so the app can still start and listen on the port,
+        # which allows us to see these logs in Cloud Run.
+

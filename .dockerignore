@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.db
+beerdle_api_venv
+.venv
+venv
+*.json
+!beerdle-28eb8-firebase-adminsdk-fbsvc-9cccea0328.json

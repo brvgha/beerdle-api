@@ -8,6 +8,8 @@ ENV PYTHONUNBUFFERED=1
 # Set the working directory in the container
 WORKDIR /app
 
+RUN ./beerdle_api_venv/Scripts/activate
+
 # Install system dependencies (needed for some python packages)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \

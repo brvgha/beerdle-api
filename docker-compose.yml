@@ -8,7 +8,7 @@ services:
       - "8080:8080"
     environment:
       - API_KEY=${API_KEY}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://beerdle-final-713774466210.europe-west1.run.app}
       # For local dev, mount your service account JSON and set this path
       - GOOGLE_APPLICATION_CREDENTIALS=/app/service-account.json
     volumes:

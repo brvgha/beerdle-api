@@ -12,4 +12,4 @@ services:
       # For local dev, mount your service account JSON and set this path
       - GOOGLE_APPLICATION_CREDENTIALS=/app/service-account.json
     volumes:
-      - ./service-account.json:/app/service-account.json:ro
+      - ./beerdle-28eb8-firebase-adminsdk-fbsvc-9cccea0328.json:/app/service-account.json:ro

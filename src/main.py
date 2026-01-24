@@ -27,7 +27,7 @@ from slowapi.errors import RateLimitExceeded
 
 
 # CORS configuration
-allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost,http://localhost:3000,http://localhost:5173")
+allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "https://beerdle-final-713774466210.europe-west1.run.app")
 origins = [origin.strip() for origin in allowed_origins_str.split(",")]
 print(f'Origins allowed to access API: {origins}')
 

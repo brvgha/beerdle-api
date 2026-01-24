@@ -26,7 +26,9 @@ load_dotenv()
 
 # CORS configuration
 allowed_origins_str = os.getenv(
-    "ALLOWED_ORIGINS", "https://beerdle-final-713774466210.europe-west1.run.app,*")
+    "ALLOWED_ORIGINS",
+    "https://beerdle-final-713774466210.europe-west1.run.app,http://localhost:5173"
+)
 origins = [origin.strip() for origin in allowed_origins_str.split(",")]
 print(f'Origins allowed to access API: {origins}')
 
@@ -39,7 +41,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
